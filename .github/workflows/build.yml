@@ -14,7 +14,16 @@ jobs:
 
       - name: Patch iOS 26 glass API for Xcode 16
         run: |
-          find "KDE Connect" -name "*.swift" -exec sed -i '' 's/\.buttonStyle(\.glass)/\.buttonStyle(\.plain)/g' {} +
+          python3 -c '
+          import glob
+          for path in glob.glob("**/*.swift", recursive=True):
+              with open(path, "r", encoding="utf-8") as f:
+                  text = f.read()
+              if ".buttonStyle(.glass)" in text:
+                  print("Patching:", path)
+                  with open(path, "w", encoding="utf-8") as f:
+                      f.write(text.replace(".buttonStyle(.glass)", ".buttonStyle(.plain)"))
+          '
 
       - name: Build .app without signing
         run: |

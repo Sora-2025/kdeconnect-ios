@@ -43,12 +43,23 @@ jobs:
           brew install ldid
           MAIN_ENT=$(find . -name "*KDE Connect.entitlements" | head -n 1)
           EXT_ENT=$(find . -name "*Share Extension.entitlements" | head -n 1)
+
           if [ -n "$MAIN_ENT" ]; then
-            ldid -S"$MAIN_ENT" "build/Build/Products/Release-iphoneos/KDE Connect.app/KDE Connect"
+            sed -e 's/$(PRODUCT_BUNDLE_IDENTIFIER)/org.kde.kdeconnect/g' \
+                -e 's/$(AppIdentifierPrefix)//g' \
+                -e 's/$(DEVELOPMENT_TEAM)//g' \
+                "$MAIN_ENT" > main.entitlements
+            ldid -Smain.entitlements "build/Build/Products/Release-iphoneos/KDE Connect.app/KDE Connect"
           fi
+
           if [ -n "$EXT_ENT" ] && [ -d "build/Build/Products/Release-iphoneos/KDE Connect.app/PlugIns" ]; then
-            ldid -S"$EXT_ENT" "build/Build/Products/Release-iphoneos/KDE Connect.app/PlugIns/KDE Connect Share Extension.appex/KDE Connect Share Extension"
+            sed -e 's/$(PRODUCT_BUNDLE_IDENTIFIER)/org.kde.kdeconnect/g' \
+                -e 's/$(AppIdentifierPrefix)//g' \
+                -e 's/$(DEVELOPMENT_TEAM)//g' \
+                "$EXT_ENT" > ext.entitlements
+            ldid -Sext.entitlements "build/Build/Products/Release-iphoneos/KDE Connect.app/PlugIns/KDE Connect Share Extension.appex/KDE Connect Share Extension"
           fi
+
 
       - name: Package into IPA
         run: |

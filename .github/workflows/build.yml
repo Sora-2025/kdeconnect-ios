@@ -38,6 +38,18 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
 
+      - name: Sign entitlements with ldid for TrollStore
+        run: |
+          brew install ldid
+          MAIN_ENT=$(find . -name "*KDE Connect.entitlements" | head -n 1)
+          EXT_ENT=$(find . -name "*Share Extension.entitlements" | head -n 1)
+          if [ -n "$MAIN_ENT" ]; then
+            ldid -S"$MAIN_ENT" "build/Build/Products/Release-iphoneos/KDE Connect.app/KDE Connect"
+          fi
+          if [ -n "$EXT_ENT" ] && [ -d "build/Build/Products/Release-iphoneos/KDE Connect.app/PlugIns" ]; then
+            ldid -S"$EXT_ENT" "build/Build/Products/Release-iphoneos/KDE Connect.app/PlugIns/KDE Connect Share Extension.appex/KDE Connect Share Extension"
+          fi
+
       - name: Package into IPA
         run: |
           mkdir -p Payload

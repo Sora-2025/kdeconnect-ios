@@ -12,12 +12,9 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Select Xcode 26
+      - name: Patch iOS 26 glass API for Xcode 16
         run: |
-          ls -d /Applications/Xcode*.app
-          LATEST_XCODE=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n 1)
-          sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
-          xcodebuild -version
+          find "KDE Connect" -name "*.swift" -exec sed -i '' 's/\.buttonStyle(\.glass)/\.buttonStyle(\.plain)/g' {} +
 
       - name: Build .app without signing
         run: |
